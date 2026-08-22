@@ -1,0 +1,40 @@
+version: 2
+updates:
+  # Root Composer library (src/, security-hardening-suite, tests toolchain).
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - security
+
+  # Theme's own Composer autoloader dependencies.
+  - package-ecosystem: composer
+    directory: /modern-wordpress-theme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - security
+
+  # Theme JavaScript/asset dependencies (webpack).
+  - package-ecosystem: npm
+    directory: /modern-wordpress-theme
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - security
+
+  # Keep the CI actions themselves patched.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - security

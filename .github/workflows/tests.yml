@@ -5,6 +5,11 @@ on:
     branches: [main, master, production-readiness]
   pull_request:
 
+# Least privilege: these jobs only read the repo (checkout), so drop the
+# token's write scopes. A compromised PR workflow cannot push, tag, or edit.
+permissions:
+  contents: read
+
 jobs:
   phpunit:
     name: PHPUnit (PHP ${{ matrix.php }})
@@ -71,3 +76,19 @@ jobs:
 
       - name: Run PHPStan
         run: composer analyse
+
+  dependency-audit:
+    name: Dependency audit (composer audit)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Audit Composer dependencies
+        run: composer audit --no-interaction

@@ -1,0 +1,42 @@
+name: CodeQL
+
+# Static analysis (SAST) via GitHub's CodeQL. PHP is not a CodeQL-supported
+# language (PHPStan + WPCS cover that in the Tests workflow), so this targets
+# the theme's JavaScript/TypeScript. Reports to the Security tab.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  schedule:
+    - cron: '37 1 * * 1'
+
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: CodeQL
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ['javascript', 'typescript']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: '/language:${{ matrix.language }}'

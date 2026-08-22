@@ -91,4 +91,5 @@ jobs:
           coverage: none
 
       - name: Audit Composer dependencies
-        run: composer audit --no-interaction
+        # --locked audits composer.lock directly (no composer install needed).
+        run: composer audit --locked --no-interaction

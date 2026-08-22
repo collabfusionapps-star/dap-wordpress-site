@@ -41,6 +41,6 @@
 		"webpack-manifest-plugin": "^5.0.0"
 	},
 	"dependencies": {
-		"alpinejs": "^3.13.10"
+		"alpinejs": "^3.16.2"
 	}
 }

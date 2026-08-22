@@ -36,7 +36,7 @@
 			"@tailwindcss/typography": "^0.5.12",
 			"@tailwindcss/forms": "^0.5.7",
 		"webpack": "^5.90.3",
-		"webpack-cli": "^5.1.4",
+		"webpack-cli": "^7.2.2",
 		"webpack-merge": "^5.10.0",
 		"webpack-manifest-plugin": "^5.0.0"
 	},

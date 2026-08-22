@@ -122,7 +122,7 @@ class ChangeDetection {
      * @param string $option Option name.
      * @return void
      */
-    public function on_admin_email_change( string $option ): void {
+    public function on_admin_email_change( string $option ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $option is required by the update_option_{$option} hook signature.
         $old_email = get_option( 'admin_email' );
         Logger::log( 'Admin email address change initiated.', 'warning' );
 

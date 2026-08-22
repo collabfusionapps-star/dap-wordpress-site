@@ -157,6 +157,7 @@ class AdminPage {
             wp_die( esc_html__( 'You do not have sufficient permissions.', 'security-hardening-suite' ) );
         }
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only tab switch, sanitized, no state change.
         $this->current_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'dashboard';
 
         if ( ! array_key_exists( $this->current_tab, $this->get_tabs() ) ) {
@@ -219,13 +220,13 @@ class AdminPage {
                     echo esc_url(
                         add_query_arg(
                             array(
-								'page' => 'shs-settings',
-								'tab'  => $tab_key,
+                                'page' => 'shs-settings',
+                                'tab'  => $tab_key,
                             ),
                             admin_url( 'tools.php' )
                         )
                     );
-					?>
+                    ?>
                             "
                     class="nav-tab <?php echo $this->current_tab === $tab_key ? 'nav-tab-active' : ''; ?>"
                 >
@@ -243,7 +244,7 @@ class AdminPage {
      * @param array $settings Plugin settings.
      * @return void
      */
-    private function render_dashboard( array $settings ): void {
+    private function render_dashboard( array $settings ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $settings is consumed by the included view template.
         $hardener = $this->services['auto_hardener'] ?? null;
         $headers  = $this->services['security_headers'] ?? null;
         $login    = $this->services['login_security'] ?? null;
@@ -267,7 +268,7 @@ class AdminPage {
      * @param array $settings Plugin settings.
      * @return void
      */
-    private function render_auto_harden( array $settings ): void {
+    private function render_auto_harden( array $settings ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $settings is consumed by the included view template.
         $hardener = $this->services['auto_hardener'] ?? null;
         $status   = $hardener ? $hardener->get_status() : array();
 
@@ -281,7 +282,7 @@ class AdminPage {
      * @param array $settings Plugin settings.
      * @return void
      */
-    private function render_security_headers( array $settings ): void {
+    private function render_security_headers( array $settings ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $settings is consumed by the included view template.
         $headers = $this->services['security_headers'] ?? null;
         $status  = $headers ? $headers->get_status() : array();
 
@@ -334,7 +335,7 @@ class AdminPage {
      * @param array $settings Plugin settings.
      * @return void
      */
-    private function render_login_security( array $settings ): void {
+    private function render_login_security( array $settings ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $settings is consumed by the included view template.
         $login = $this->services['login_security'] ?? null;
         $stats = $login ? $login->get_stats() : array();
 
@@ -378,6 +379,7 @@ class AdminPage {
         }
 
         // Show "updated" notice after settings save.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag, no state change.
         if ( isset( $_GET['updated'] ) && '1' === $_GET['updated'] ) {
             ?>
             <div class="notice notice-success is-dismissible">
@@ -387,7 +389,9 @@ class AdminPage {
         }
 
         // Show email sent status.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag, no state change.
         if ( isset( $_GET['sent'] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag, no state change.
             if ( '1' === $_GET['sent'] ) {
                 ?>
                 <div class="notice notice-success is-dismissible">

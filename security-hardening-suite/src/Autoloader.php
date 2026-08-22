@@ -50,13 +50,13 @@ class Autoloader {
      * Loads the class file for a given class name.
      *
      * @since 1.0.0
-     * @param string $class Fully-qualified class name.
+     * @param string $class_name Fully-qualified class name.
      * @return void
      */
-    public static function autoload( string $class ): void {
+    public static function autoload( string $class_name ): void {
         // Does the class use our namespace prefix?
         $prefix_len = strlen( self::$prefix );
-        if ( strncmp( self::$prefix, $class, $prefix_len ) !== 0 ) {
+        if ( strncmp( self::$prefix, $class_name, $prefix_len ) !== 0 ) {
             return;
         }
 
@@ -65,7 +65,7 @@ class Autoloader {
         }
 
         // Get the relative class name (strip the prefix).
-        $relative_class = substr( $class, $prefix_len );
+        $relative_class = substr( $class_name, $prefix_len );
 
         // Build the file path:
         // - Replace namespace separators with directory separators.

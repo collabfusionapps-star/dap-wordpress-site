@@ -112,7 +112,7 @@ class LoginSecurity {
      * @param object $user       WP_User object.
      * @return void
      */
-    public function on_login_success( string $user_login, $user ): void {
+    public function on_login_success( string $user_login, $user ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- args are required by the wp_login action signature.
         if ( empty( $this->settings['login_limit_enabled'] ) ) {
             return;
         }
@@ -140,7 +140,7 @@ class LoginSecurity {
      * @param string      $password Password.
      * @return null|object|\WP_Error
      */
-    public function check_login_attempts( $user, string $username, string $password ) {
+    public function check_login_attempts( $user, string $username, string $password ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $username/$password are required by the authenticate filter signature.
         if ( empty( $this->settings['login_limit_enabled'] ) ) {
             return $user;
         }
@@ -205,6 +205,7 @@ class LoginSecurity {
      * @return string Modified message.
      */
     public function login_message( string $message ): string {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only login-message flag, no state change.
         if ( isset( $_GET['shs_2fa'] ) && 'required' === $_GET['shs_2fa'] ) {
             $message .= '<div id="login_error">'
                 . esc_html__( 'Please enter your authenticator code to complete login.', 'security-hardening-suite' )
@@ -382,7 +383,7 @@ class LoginSecurity {
      * @param string                  $username Username (unused, kept for filter compat).
      * @return \WP_User|\WP_Error|null
      */
-    public function check_totp_login( $user, string $username ) {
+    public function check_totp_login( $user, string $username ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- $username is required by the authenticate filter signature.
         if ( empty( $this->settings['totp_enabled'] ) ) {
             return $user;
         }

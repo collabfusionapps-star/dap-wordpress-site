@@ -99,10 +99,12 @@ class AutoHardener {
         }
 
         $wp_config_path = $this->find_wp_config();
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- hardening checks write access to wp-config.php directly.
         if ( ! $wp_config_path || ! is_writable( $wp_config_path ) ) {
             return false;
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads local wp-config.php, not a remote URL.
         $content = (string) file_get_contents( $wp_config_path );
         $next    = false !== strpos( $content, 'DISALLOW_FILE_EDIT' )
             ? preg_replace(
@@ -160,10 +162,12 @@ class AutoHardener {
         }
 
         $wp_config_path = $this->find_wp_config();
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- hardening checks write access to wp-config.php directly.
         if ( ! $wp_config_path || ! is_writable( $wp_config_path ) ) {
             return false;
         }
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads local wp-config.php, not a remote URL.
         $original = (string) file_get_contents( $wp_config_path );
         $content  = $original;
 
@@ -233,6 +237,7 @@ class AutoHardener {
     private function check_directory_listing_disabled(): bool {
         $htaccess_path = ABSPATH . '.htaccess';
         if ( file_exists( $htaccess_path ) ) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads local .htaccess, not a remote URL.
             $content = file_get_contents( $htaccess_path );
             if ( false !== strpos( $content, 'Options -Indexes' ) ) {
                 return true;
@@ -303,11 +308,12 @@ class AutoHardener {
 
         $htaccess_path = ABSPATH . '.htaccess';
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable -- hardening checks write access to .htaccess directly.
         if ( ! file_exists( $htaccess_path ) || ! is_writable( $htaccess_path ) ) {
             return false;
         }
 
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_get_contents
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads local .htaccess, not a remote URL.
         $content = (string) file_get_contents( $htaccess_path );
 
         if ( false !== strpos( $content, '# BEGIN ' . $marker ) ) {
@@ -363,6 +369,7 @@ class AutoHardener {
         // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec
         exec( $command, $output, $exit_code );
 
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- removes the plugin's own temporary lint file.
         unlink( $tmp );
 
         return 0 === $exit_code;

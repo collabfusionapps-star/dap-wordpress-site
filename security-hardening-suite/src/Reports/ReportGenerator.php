@@ -268,7 +268,7 @@ class ReportGenerator {
             $report['score']
         );
 
-        $message  = sprintf(
+        $message = sprintf(
             /* translators: %s: site URL. */
             __( 'Security Hardening Suite Report for %s', 'security-hardening-suite' ),
             $report['site_url']

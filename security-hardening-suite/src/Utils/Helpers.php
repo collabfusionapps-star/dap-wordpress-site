@@ -160,9 +160,10 @@ class Helpers {
      * @return string Human-readable size.
      */
     public static function format_file_size( int $bytes ): string {
-        $units = array( 'B', 'KB', 'MB', 'GB', 'TB' );
+        $units      = array( 'B', 'KB', 'MB', 'GB', 'TB' );
+        $unit_count = count( $units );
 
-        for ( $i = 0; $bytes >= 1024 && $i < count( $units ) - 1; $i++ ) {
+        for ( $i = 0; $bytes >= 1024 && $i < $unit_count - 1; $i++ ) {
             $bytes /= 1024;
         }
 

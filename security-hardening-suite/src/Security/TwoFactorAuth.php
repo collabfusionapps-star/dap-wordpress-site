@@ -201,7 +201,8 @@ class TwoFactorAuth {
             $binary .= str_pad( decbin( ord( $char ) ), 8, '0', STR_PAD_LEFT );
         }
 
-        for ( $i = 0; $i < strlen( $binary ); $i += 5 ) {
+        $len = strlen( $binary );
+        for ( $i = 0; $i < $len; $i += 5 ) {
             $chunk   = substr( $binary, $i, 5 );
             $result .= $alphabet[ bindec( str_pad( $chunk, 5, '0' ) ) ];
         }
@@ -230,7 +231,8 @@ class TwoFactorAuth {
             $binary .= str_pad( decbin( $pos ), 5, '0', STR_PAD_LEFT );
         }
 
-        for ( $i = 0; $i < strlen( $binary ); $i += 8 ) {
+        $len = strlen( $binary );
+        for ( $i = 0; $i < $len; $i += 8 ) {
             $chunk = substr( $binary, $i, 8 );
             if ( strlen( $chunk ) < 8 ) {
                 break;

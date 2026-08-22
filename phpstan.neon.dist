@@ -1,0 +1,12 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 5
+	paths:
+		- security-hardening-suite/src
+	tmpDir: .phpstan-cache
+	scanFiles:
+		- security-hardening-suite/security-hardening-suite.php
+	bootstrapFiles:
+		- phpstan-bootstrap.php

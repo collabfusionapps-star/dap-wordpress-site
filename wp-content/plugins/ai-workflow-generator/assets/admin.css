@@ -1,0 +1,100 @@
+/* AI Workflow Generator - Admin Styles */
+
+.wfg-wrap {
+	max-width: 1200px;
+}
+
+.wfg-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 20px 0;
+	padding-bottom: 15px;
+	border-bottom: 1px solid #c3c4c7;
+}
+
+.wfg-header h1 {
+	margin: 0;
+}
+
+.wfg-header .wfg-actions {
+	display: flex;
+	gap: 10px;
+}
+
+.wfg-status {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 3px;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.wfg-status-active { background: #d4edda; color: #155724; }
+.wfg-status-draft { background: #fff3cd; color: #856404; }
+.wfg-status-archived { background: #e2e3e5; color: #383d41; }
+
+.wfg-status-completed { background: #d4edda; color: #155724; }
+.wfg-status-running { background: #cce5ff; color: #004085; }
+.wfg-status-failed { background: #f8d7da; color: #721c24; }
+.wfg-status-partial { background: #fff3cd; color: #856404; }
+.wfg-status-pending { background: #e2e3e5; color: #383d41; }
+
+.wfg-step-card {
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	padding: 15px;
+	margin-bottom: 10px;
+}
+
+.wfg-step-card .wfg-step-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.wfg-step-card .wfg-step-type {
+	background: #2271b1;
+	color: #fff;
+	padding: 2px 8px;
+	border-radius: 3px;
+	font-size: 11px;
+	text-transform: uppercase;
+}
+
+.wfg-meta-box {
+	background: #f0f0f1;
+	border: 1px solid #c3c4c7;
+	padding: 10px;
+	margin: 10px 0;
+	border-radius: 4px;
+}
+
+.wfg-progress-bar {
+	background: #e2e3e5;
+	border-radius: 4px;
+	height: 20px;
+	overflow: hidden;
+}
+
+.wfg-progress-bar .wfg-progress-fill {
+	height: 100%;
+	background: #2271b1;
+	transition: width 0.3s ease;
+}
+
+.wfg-log-entry {
+	padding: 8px 12px;
+	margin: 4px 0;
+	border-left: 3px solid #ddd;
+	font-family: monospace;
+	font-size: 12px;
+}
+
+.wfg-log-info { border-left-color: #2271b1; }
+.wfg-log-success { border-left-color: #46b450; }
+.wfg-log-warning { border-left-color: #ffb900; }
+.wfg-log-error { border-left-color: #dc3232; }

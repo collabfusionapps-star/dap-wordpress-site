@@ -1,0 +1,95 @@
+/* Template Factory Admin Styles */
+
+.tfactory-status-cards {
+	display: flex;
+	gap: 16px;
+	margin: 20px 0;
+	flex-wrap: wrap;
+}
+
+.tfactory-card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 20px 24px;
+	min-width: 120px;
+	text-align: center;
+	box-shadow: 0 1px 1px rgba(0,0,0,.04);
+	flex: 1;
+}
+
+.tfactory-card-number {
+	display: block;
+	font-size: 28px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.tfactory-card-label {
+	display: block;
+	font-size: 13px;
+	color: #646970;
+	margin-top: 4px;
+}
+
+.tfactory-status {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 3px;
+	font-size: 12px;
+	font-weight: 500;
+	text-transform: uppercase;
+}
+
+.tfactory-status--published { background: #edfad6; color: #2c6615; }
+.tfactory-status--draft { background: #f0f0f1; color: #646970; }
+.tfactory-status--archived { background: #fcf9e8; color: #996800; }
+
+.tfactory-generate-form {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	padding: 20px;
+	margin: 20px 0;
+	max-width: 600px;
+}
+
+.tfactory-generate-form .form-table th {
+	width: 180px;
+}
+
+/* Progress bar */
+.tfactory-progress {
+	background: #f0f0f1;
+	border-radius: 4px;
+	height: 24px;
+	margin: 12px 0;
+	overflow: hidden;
+	position: relative;
+}
+
+.tfactory-progress-bar {
+	background: #2271b1;
+	height: 100%;
+	transition: width 0.3s ease;
+}
+
+.tfactory-progress-text {
+	color: #1d2327;
+	font-size: 12px;
+	font-weight: 600;
+	left: 50%;
+	line-height: 24px;
+	position: absolute;
+	top: 50%;
+	transform: translate(-50%, -50%);
+}
+
+/* Responsive */
+@media screen and (max-width: 782px) {
+	.tfactory-status-cards {
+		flex-direction: column;
+	}
+	.tfactory-card {
+		min-width: auto;
+	}
+}

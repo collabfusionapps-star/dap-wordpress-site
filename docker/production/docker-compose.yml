@@ -1,0 +1,152 @@
+name: wp-demo
+
+# Production stack for the GCP e2-micro demo VM. See docs/GCP-DEPLOYMENT-PLAN.md
+# and docs/deployment-gcp-vm.md. Bind mounts mirror docker/wp-sandbox exactly
+# so the same theme/plugin code runs unmodified in both environments; only
+# this compose file, .env, and the Caddy/PHP tuning differ.
+#
+# No service other than Caddy publishes a host port — WordPress, MySQL, and
+# Redis are only reachable on the internal compose network.
+#
+# wordpress and wpcli share the wp_data volume and both run the official
+# entrypoint, which auto-generates wp-config.php from WORDPRESS_* env vars
+# on first boot IF IT DOESN'T ALREADY EXIST — whichever container starts
+# first "wins" and its env is what gets baked in permanently. wpcli has
+# fewer depends_on than wordpress, so it usually wins the race; the anchor
+# below keeps WORDPRESS_CONFIG_EXTRA identical on both so the result is the
+# same wp-config.php either way.
+x-wordpress-config-extra: &wordpress-config-extra |
+  define('WP_ENVIRONMENT_TYPE', 'production');
+  define('WP_HOME', '${SITE_URL}');
+  define('WP_SITEURL', '${SITE_URL}');
+  define('WP_REDIS_HOST', 'redis');
+  define('WP_REDIS_PORT', 6379);
+  define('DISALLOW_FILE_EDIT', true);
+  define('FS_METHOD', 'direct');
+  // Caddy terminates TLS and forwards plain HTTP; trust its header so
+  // is_ssl() (and Application Passwords, which require it) work.
+  if ( isset( $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https' ) {
+      $$_SERVER['HTTPS'] = 'on';
+  }
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    # Tuned for a 1 GB e2-micro instance: small buffer pool, no performance
+    # schema, capped connections — defaults would OOM this box under load.
+    command:
+      - --innodb-buffer-pool-size=128M
+      - --innodb-log-file-size=32M
+      - --performance-schema=OFF
+      - --max-connections=50
+      - --table-open-cache=200
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DEBUG: "0"
+      WORDPRESS_CONFIG_EXTRA: *wordpress-config-extra
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/wp-login.php"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - wp_data:/var/www/html
+      - ./php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
+      - ../../modern-wordpress-theme:/var/www/html/wp-content/themes/modern-wordpress-theme
+      - ../../wp-content/plugins/ai-workflow-generator:/var/www/html/wp-content/plugins/ai-workflow-generator
+      - ../../wp-content/plugins/content-syndication:/var/www/html/wp-content/plugins/content-syndication
+      - ../../wp-content/plugins/template-factory:/var/www/html/wp-content/plugins/template-factory
+      - ../../security-hardening-suite:/var/www/html/wp-content/plugins/security-hardening-suite
+      # See docker/wp-sandbox/docker-compose.yml — same reasoning: theme
+      # functions.php expects src/ as a sibling of the theme folder, and
+      # Composer's autoloader inside the theme folder itself.
+      - ../../src:/var/www/html/wp-content/themes/src
+      - ../../vendor:/var/www/html/wp-content/themes/modern-wordpress-theme/vendor
+      - ../../src:/var/www/html/wp-content/themes/modern-wordpress-theme/src
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    restart: unless-stopped
+    # wordpress:cli-php8.2's own www-data is uid 82, but wordpress:php8.2-apache's
+    # www-data is uid 33 — both share wp_data, so without this override wp-cli
+    # writes (e.g. `wp plugin install`) get "Permission denied" on anything the
+    # apache container already owns.
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_CONFIG_EXTRA: *wordpress-config-extra
+    volumes:
+      - wp_data:/var/www/html
+      - ../../modern-wordpress-theme:/var/www/html/wp-content/themes/modern-wordpress-theme
+      - ../../wp-content/plugins/ai-workflow-generator:/var/www/html/wp-content/plugins/ai-workflow-generator
+      - ../../wp-content/plugins/content-syndication:/var/www/html/wp-content/plugins/content-syndication
+      - ../../wp-content/plugins/template-factory:/var/www/html/wp-content/plugins/template-factory
+      - ../../security-hardening-suite:/var/www/html/wp-content/plugins/security-hardening-suite
+      - ../../src:/var/www/html/wp-content/themes/src
+      - ../../vendor:/var/www/html/wp-content/themes/modern-wordpress-theme/vendor
+      - ../../src:/var/www/html/wp-content/themes/modern-wordpress-theme/src
+    entrypoint: ["tail", "-f", "/dev/null"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      wordpress:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  db_data:
+  wp_data:
+  caddy_data:
+  caddy_config:

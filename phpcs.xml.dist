@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<ruleset name="WordPress-DAP">
+	<description>PHP_CodeSniffer rules for first-party WordPress code in the agency automation monorepo.</description>
+
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress-Docs"/>
+
+	<!-- Relaxations mirroring modern-wordpress-theme/phpcs.xml -->
+	<rule ref="Universal.Operators.DisallowShortTernary">
+		<severity>0</severity>
+	</rule>
+	<rule ref="WordPress.PHP.YodaConditions">
+		<severity>0</severity>
+	</rule>
+
+	<!-- This repo standardises on 4-space indentation (all first-party
+	     code: src/, security-hardening-suite/, theme). WPCS defaults to
+	     tabs; disable the tab-enforcement sniff to keep the codebase
+	     internally consistent rather than reformatting every file. -->
+	<rule ref="Generic.WhiteSpace.DisallowSpaceIndent">
+		<severity>0</severity>
+	</rule>
+	<rule ref="Generic.WhiteSpace.DisallowTabIndent">
+		<severity>0</severity>
+	</rule>
+
+	<!-- PSR-4 class files (Helpers.php, Plugin.php, ...) — the WP
+	     theme/plugin file-naming convention (class-*.php, lowercase) does
+	     not apply to a namespaced monorepo. -->
+	<rule ref="WordPress.Files.FileName">
+		<severity>0</severity>
+	</rule>
+
+	<!-- Micro-optimisation sniff; the flagged strlen()/count() loops are
+	     bounded and not security-relevant. -->
+	<rule ref="Squiz.PHP.DisallowSizeFunctionsInLoops">
+		<severity>0</severity>
+	</rule>
+
+	<!-- Not first-party code, or covered by another config. -->
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/dist/*</exclude-pattern>
+	<exclude-pattern>/tests/*</exclude-pattern>
+	<exclude-pattern>/docker/*</exclude-pattern>
+	<exclude-pattern>/modern-wordpress-theme/*</exclude-pattern>
+	<exclude-pattern>/case-studies-implementation/*</exclude-pattern>
+
+	<!-- Show sniff codes in all reports. -->
+	<arg value="s"/>
+	<arg name="colors"/>
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+</ruleset>

@@ -1,0 +1,441 @@
+/*
+ * Security Hardening Suite Admin Styles
+ *
+ * @package SHS
+ * @since   1.0.0
+ */
+
+/* ---- Layout & General ---- */
+.shs-wrap {
+    max-width: 1200px;
+}
+
+.shs-wrap h1 {
+    margin-bottom: 20px;
+}
+
+.shs-nav-tab-wrapper {
+    margin-bottom: 20px;
+    border-bottom: 1px solid #c3c4c7;
+}
+
+.shs-content {
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #c3c4c7;
+    border-top: none;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.shs-section {
+    margin-top: 30px;
+}
+
+.shs-section:first-child {
+    margin-top: 0;
+}
+
+/* ---- Toggle Switches ---- */
+.shs-toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.shs-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.shs-toggle-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    border-radius: 24px;
+    transition: 0.3s;
+}
+
+.shs-toggle-slider::before {
+    content: '';
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #fff;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.shs-toggle input:checked + .shs-toggle-slider {
+    background-color: #2271b1;
+}
+
+.shs-toggle input:checked + .shs-toggle-slider::before {
+    transform: translateX(20px);
+}
+
+.shs-toggle input:focus + .shs-toggle-slider {
+    box-shadow: 0 0 1px #2271b1;
+}
+
+/* ---- Settings Table ---- */
+.shs-settings-table th {
+    width: 260px;
+    vertical-align: top;
+    padding-top: 16px;
+}
+
+.shs-settings-table td {
+    vertical-align: top;
+    padding-top: 16px;
+}
+
+.shs-settings-table .description {
+    color: #666;
+    font-style: italic;
+    margin-top: 4px;
+}
+
+.shs-sub-settings {
+    background: #f6f7f7;
+    padding: 12px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
+
+/* ---- Dashboard ---- */
+.shs-dashboard .shs-score-card {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 20px;
+    background: #f0f6fc;
+    border: 1px solid #c5d9ed;
+    border-radius: 6px;
+    margin-bottom: 24px;
+}
+
+.shs-score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.shs-score-good {
+    background: #46b450;
+}
+
+.shs-score-fair {
+    background: #f0ad4e;
+}
+
+.shs-score-poor {
+    background: #dc3232;
+}
+
+.shs-score-number {
+    font-size: 36px;
+    line-height: 1;
+}
+
+.shs-score-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.shs-score-info h2 {
+    margin: 0 0 8px;
+}
+
+.shs-score-info p {
+    margin: 0 0 8px;
+    color: #555;
+}
+
+.shs-score-details {
+    display: flex;
+    gap: 16px;
+}
+
+.shs-score-detail {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.shs-score-detail.shs-pass {
+    color: #46b450;
+}
+
+.shs-score-detail.shs-warning {
+    color: #f0ad4e;
+}
+
+.shs-score-detail.shs-fail {
+    color: #dc3232;
+}
+
+.shs-score-inline {
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 3px;
+}
+
+/* ---- Quick Stats ---- */
+.shs-quick-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.shs-stat-box {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+}
+
+.shs-stat-icon {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.shs-stat-value {
+    font-size: 28px;
+    font-weight: bold;
+    display: block;
+    color: #1d2327;
+}
+
+.shs-stat-label {
+    font-size: 13px;
+    color: #666;
+    display: block;
+    margin-top: 4px;
+}
+
+/* ---- Stats for Login Security ---- */
+.shs-stats-box {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.shs-stat-item {
+    flex: 1;
+    background: #f0f6fc;
+    border: 1px solid #c5d9ed;
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+}
+
+.shs-stat-number {
+    font-size: 28px;
+    font-weight: bold;
+    display: block;
+    color: #1d2327;
+}
+
+.shs-stat-desc {
+    font-size: 12px;
+    color: #666;
+    display: block;
+    margin-top: 4px;
+}
+
+/* ---- Status Badges ---- */
+.shs-status-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.shs-status-pass {
+    color: #46b450;
+}
+
+.shs-status-fail {
+    color: #dc3232;
+}
+
+.shs-status-warning {
+    color: #f0ad4e;
+}
+
+.shs-status-info {
+    color: #2271b1;
+}
+
+.shs-severity-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.shs-badge-critical {
+    background: #dc3232;
+    color: #fff;
+}
+
+.shs-badge-high {
+    background: #f56e28;
+    color: #fff;
+}
+
+.shs-badge-medium {
+    background: #f0ad4e;
+    color: #fff;
+}
+
+.shs-badge-low {
+    background: #e0e0e0;
+    color: #333;
+}
+
+.shs-badge-info {
+    background: #e5f5fa;
+    color: #2271b1;
+}
+
+/* ---- Finding Rows ---- */
+.shs-finding-pass td {
+    background-color: #f0f8f0;
+}
+
+.shs-finding-fail td {
+    background-color: #fef0f0;
+}
+
+.shs-finding-warning td {
+    background-color: #fef8f0;
+}
+
+/* ---- Remediation List ---- */
+.shs-remediation-list {
+    list-style: decimal;
+    padding-left: 20px;
+    line-height: 1.8;
+}
+
+.shs-remediation-list li {
+    margin-bottom: 6px;
+}
+
+/* ---- Reports ---- */
+.shs-report-meta {
+    background: #f6f7f7;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.shs-report-summary ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.shs-report-summary ul li {
+    margin-bottom: 4px;
+}
+
+/* ---- Log Table ---- */
+.shs-log-table td {
+    vertical-align: top;
+}
+
+.shs-log-level {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.shs-log-info {
+    color: #2271b1;
+}
+
+.shs-log-warning {
+    color: #f0ad4e;
+}
+
+.shs-log-error {
+    color: #dc3232;
+}
+
+.shs-log-warning td {
+    background-color: #fef8f0;
+}
+
+.shs-log-error td {
+    background-color: #fef0f0;
+}
+
+/* ---- Integrity ---- */
+.shs-integrity-info {
+    background: #f6f7f7;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.shs-scan-actions {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+/* ---- Findings Table ---- */
+.shs-findings-table {
+    margin-top: 12px;
+}
+
+.shs-findings-table th {
+    font-weight: 600;
+}
+
+/* ---- Responsive ---- */
+@media screen and (max-width: 782px) {
+    .shs-settings-table th {
+        width: auto;
+    }
+
+    .shs-dashboard .shs-score-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .shs-quick-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .shs-stats-box {
+        flex-direction: column;
+    }
+}

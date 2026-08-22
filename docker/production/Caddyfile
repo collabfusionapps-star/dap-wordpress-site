@@ -1,0 +1,28 @@
+{
+	email admin@{$SITE_DOMAIN}
+}
+
+{$SITE_DOMAIN} {
+	# sslip.io resolves to the VM's own static IP, so Let's Encrypt's HTTP-01
+	# challenge (and automatic renewal) works with zero manual DNS setup.
+	reverse_proxy wordpress:80 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# No separate :80 block needed — Caddy's automatic HTTPS already redirects
+# HTTP to HTTPS for any site block with a hostname (see the block above).

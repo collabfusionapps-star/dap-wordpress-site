@@ -1,0 +1,210 @@
+name: Deploy
+
+# Push-to-master pipeline for the GCP demo VM (docker/production/). See
+# docs/deployment-gcp-vm.md for the one-time VM setup this depends on
+# (repo cloned on the VM, docker/production/.env present, secrets below).
+#
+# Required repo secrets: VM_HOST, VM_USER, VM_SSH_KEY (ed25519 private key).
+# Required repo variable: SITE_URL (public HTTPS URL, e.g.
+# https://wp-demo.34.1.2.3.sslip.io) — used only for the health check.
+
+on:
+  push:
+    branches: [master]
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: PHPUnit gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run PHPUnit
+        # --no-coverage: this job runs with coverage:none (faster than the
+        # full Tests workflow's pcov setup) — without it, PHPUnit's "no
+        # coverage driver available" warning fails the run since
+        # phpunit.xml declares a <coverage> block.
+        run: vendor/bin/phpunit --no-coverage
+
+  build:
+    name: Build deploy artifacts
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Install production Composer deps
+        run: composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
+
+      - name: Package vendor/
+        run: tar -czf vendor.tar.gz vendor
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: modern-wordpress-theme/package-lock.json
+
+      - name: Install theme dependencies
+        working-directory: modern-wordpress-theme
+        run: npm ci
+
+      - name: Build theme assets
+        working-directory: modern-wordpress-theme
+        run: npm run build
+
+      - name: Package theme dist/
+        run: tar -czf dist.tar.gz -C modern-wordpress-theme dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deploy-artifacts
+          path: |
+            vendor.tar.gz
+            dist.tar.gz
+          retention-days: 3
+
+  deploy:
+    name: Ship to GCP VM
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deploy-artifacts
+
+      - name: Configure SSH
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Sync repo on VM
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" '
+            set -e
+            cd ~/wordpress-agency-automation
+            git fetch origin master
+            git reset --hard origin/master
+          '
+
+      - name: Ship build artifacts
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          scp -i ~/.ssh/deploy_key vendor.tar.gz dist.tar.gz "$VM_USER@$VM_HOST:~/wordpress-agency-automation/"
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" '
+            set -e
+            cd ~/wordpress-agency-automation
+            # Extract IN PLACE — do not rm -rf vendor/dist first. Those
+            # directories are bind-mounted into the already-running
+            # wordpress container; docker compose only recreates a
+            # container when ITS OWN config changed, so most deploys
+            # leave it running. Deleting the directory before re-extracting
+            # orphans that live bind mount (the container keeps resolving
+            # to the old, now-deleted inode) until something force-recreates
+            # it — tar -x over an existing directory updates file contents
+            # without ever removing the directory itself, so the mount
+            # stays valid.
+            tar -xzf vendor.tar.gz && rm vendor.tar.gz
+            mkdir -p modern-wordpress-theme/dist
+            tar -xzf dist.tar.gz -C modern-wordpress-theme && rm dist.tar.gz
+          '
+
+      - name: Deploy containers
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" '
+            set -e
+            cd ~/wordpress-agency-automation/docker/production
+            docker compose pull
+            docker compose up -d --remove-orphans
+          '
+
+      - name: Flush WordPress rewrite rules
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          # Registering/changing a custom post type only takes effect in PHP.
+          # WordPress caches the actual URL routing table separately (the
+          # `rewrite_rules` option) and only regenerates it on
+          # after_switch_theme, a manual visit to Settings > Permalinks, or an
+          # explicit `wp rewrite flush`. Without this step, a deploy that adds
+          # or changes a CPT ships working code but every single-post URL for
+          # it 404s until someone notices and flushes by hand — found the
+          # hard way when 'service'/'portfolio' permalinks broke silently.
+          ssh -i ~/.ssh/deploy_key "$VM_USER@$VM_HOST" '
+            set -e
+            cd ~/wordpress-agency-automation/docker/production
+            for i in 1 2 3 4 5; do
+              if docker compose exec -T wpcli wp --allow-root rewrite flush --hard; then
+                exit 0
+              fi
+              echo "wpcli not ready yet, retrying..."
+              sleep 3
+            done
+            echo "::warning::Could not flush rewrite rules after 5 attempts — run the Flush Rewrite Rules task in Mission Control manually."
+          '
+
+      - name: Health check (public HTTPS)
+        run: |
+          set -e
+          url="${{ vars.SITE_URL }}"
+          if [ -z "$url" ]; then
+            echo "::warning::Repo variable SITE_URL is not set — skipping public health check."
+            exit 0
+          fi
+          for i in $(seq 1 20); do
+            code=$(curl -fsS -o /dev/null -w '%{http_code}' --max-time 10 "$url/wp-login.php" || echo "000")
+            if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then
+              echo "Health check passed ($code)."
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Health check failed — $url/wp-login.php never returned 2xx/3xx."
+          exit 1

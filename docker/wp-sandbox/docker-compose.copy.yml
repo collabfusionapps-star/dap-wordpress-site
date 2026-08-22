@@ -1,0 +1,85 @@
+name: wp-sandbox-copy
+
+# Isolated copy of docker-compose.yml for the AI-Powered-WordPress--copy
+# destination repo. Identical to the base file except:
+#   - project name "wp-sandbox-copy" (never collides with the source repo's
+#     live wp-sandbox project / volumes)
+#   - wordpress published on host port 8086 (source sandbox holds 8085)
+#   - db published on host port 3308 (source sandbox holds 3307)
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: sandbox_root_pw
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: sandbox_wp_pw
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psandbox_root_pw"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8086:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: sandbox_wp_pw
+      WORDPRESS_DEBUG: "1"
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        if ( isset( $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https' ) {
+            $$_SERVER['HTTPS'] = 'on';
+        }
+        define( 'WP_HOME', ( isset($$_SERVER['HTTPS']) && $$_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://' ) . $$_SERVER['HTTP_HOST'] );
+        define( 'WP_SITEURL', WP_HOME );
+    volumes:
+      - wp_data:/var/www/html
+      - ../../modern-wordpress-theme:/var/www/html/wp-content/themes/modern-wordpress-theme
+      - ../../wp-content/plugins/ai-workflow-generator:/var/www/html/wp-content/plugins/ai-workflow-generator
+      - ../../wp-content/plugins/content-syndication:/var/www/html/wp-content/plugins/content-syndication
+      - ../../wp-content/plugins/template-factory:/var/www/html/wp-content/plugins/template-factory
+      - ../../security-hardening-suite:/var/www/html/wp-content/plugins/security-hardening-suite
+      - ../../src:/var/www/html/wp-content/themes/src
+      - ../../vendor:/var/www/html/wp-content/themes/modern-wordpress-theme/vendor
+      - ../../src:/var/www/html/wp-content/themes/modern-wordpress-theme/src
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: sandbox_wp_pw
+    volumes:
+      - wp_data:/var/www/html
+      - ../../modern-wordpress-theme:/var/www/html/wp-content/themes/modern-wordpress-theme
+      - ../../wp-content/plugins/ai-workflow-generator:/var/www/html/wp-content/plugins/ai-workflow-generator
+      - ../../wp-content/plugins/content-syndication:/var/www/html/wp-content/plugins/content-syndication
+      - ../../wp-content/plugins/template-factory:/var/www/html/wp-content/plugins/template-factory
+      - ../../security-hardening-suite:/var/www/html/wp-content/plugins/security-hardening-suite
+      - ../../src:/var/www/html/wp-content/themes/src
+      - ../../vendor:/var/www/html/wp-content/themes/modern-wordpress-theme/vendor
+      - ../../src:/var/www/html/wp-content/themes/modern-wordpress-theme/src
+    entrypoint: ["tail", "-f", "/dev/null"]
+
+volumes:
+  db_data:
+  wp_data:

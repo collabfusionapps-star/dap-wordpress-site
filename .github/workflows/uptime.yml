@@ -1,0 +1,93 @@
+name: Uptime Monitor
+
+# Cron watchdog for the GCP demo VM. Requires the repo variable SITE_URL
+# (public HTTPS URL). Opens a GitHub issue (label: uptime) on failure and
+# reuses the same open issue instead of spamming a new one each run.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Curl site
+        id: curl
+        run: |
+          url="${{ vars.SITE_URL }}"
+          if [ -z "$url" ]; then
+            echo "::warning::Repo variable SITE_URL is not set — skipping uptime check."
+            echo "up=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          code=$(curl -fsS -o /dev/null -w '%{http_code}' --max-time 10 "$url" || echo "000")
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then
+            echo "up=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "up=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open issue on failure
+        if: steps.curl.outputs.up == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'Uptime check failed: site unreachable';
+            const { data: existing } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'uptime',
+            });
+            if (existing.some((i) => i.title === title)) {
+              console.log('Open uptime issue already exists — not creating a duplicate.');
+              return;
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              labels: ['uptime'],
+              body: [
+                `Automated uptime check failed at ${new Date().toISOString()}.`,
+                `Site: ${{ vars.SITE_URL }}`,
+                `Last HTTP status: ${{ steps.curl.outputs.code }}`,
+                '',
+                'Check the VM: `ssh wp-demo`, then `cd ~/wordpress-agency-automation/docker/production && docker compose ps && docker compose logs --tail=100`.',
+                '',
+                'Close this issue once resolved — the next successful check will not reopen it.',
+              ].join('\n'),
+            });
+
+      - name: Close stale issue on recovery
+        if: steps.curl.outputs.up == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'Uptime check failed: site unreachable';
+            const { data: existing } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'uptime',
+            });
+            for (const issue of existing.filter((i) => i.title === title)) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `Site is back up as of ${new Date().toISOString()}.`,
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed',
+              });
+            }

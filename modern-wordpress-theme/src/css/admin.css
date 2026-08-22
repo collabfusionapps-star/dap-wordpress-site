@@ -1,0 +1,42 @@
+/**
+ * Admin Stylesheet
+ *
+ * Styles for the WordPress admin backend.
+ *
+ * @package ModernTheme
+ */
+
+/* Custom post type list table enhancements. */
+.post-type-project .fixed .column-thumbnail {
+	width: 120px;
+}
+
+.post-type-project .column-thumbnail img {
+	width: 80px;
+	height: 60px;
+	object-fit: cover;
+	border-radius: 4px;
+}
+
+/* Post state badges. */
+.post-state-format {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 6px;
+	font-size: 10px;
+	line-height: 1.4;
+	background: #f0f0f1;
+	border-radius: 3px;
+	color: #50575e;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+/* Theme settings page. */
+.theme-settings-wrap {
+	max-width: 800px;
+}
+
+.theme-settings-wrap .form-table th {
+	width: 200px;
+}

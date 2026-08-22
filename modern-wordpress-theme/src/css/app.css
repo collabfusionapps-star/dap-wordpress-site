@@ -1,0 +1,161 @@
+/**
+ * Main Stylesheet
+ *
+ * Tailwind CSS entry point for the frontend theme.
+ *
+ * @package ModernTheme
+ */
+
+/* ---------------------------------------------------------------------------
+ * Tailwind Directives
+ * ------------------------------------------------------------------------- */
+
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* ---------------------------------------------------------------------------
+ * Base Layer
+ * ------------------------------------------------------------------------- */
+
+@layer base {
+	/* Inter font via self-hosting or CDN. */
+	@font-face {
+		font-family: 'Inter';
+		font-style: normal;
+		font-weight: 100 900;
+		font-display: swap;
+		src: url('https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZJhiJ2E.woff2') format('woff2');
+		unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+	}
+
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		@apply antialiased;
+		font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+	}
+
+	::selection {
+		@apply bg-blue-200 text-blue-900;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Components Layer
+ * ------------------------------------------------------------------------- */
+
+@layer components {
+	/* Skip link */
+	.skip-link {
+		@apply absolute -top-10 left-0 z-50 bg-blue-600 text-white px-4 py-2 transition-all;
+	}
+
+	.skip-link:focus {
+		@apply top-0;
+	}
+
+	/* Entry content styles (for Gutenberg / the_content). */
+	.entry-content > *:first-child {
+		@apply mt-0;
+	}
+
+	.entry-content > *:last-child {
+		@apply mb-0;
+	}
+
+	/* Gallery styling. */
+	/* NOTE: `not-prose` was previously (invalidly) included here. It's a
+	   typography-plugin marker class with no declarations of its own —
+	   it exists only so OTHER selectors can negate against it — and can
+	   never legally appear inside @apply. This broke the entire theme
+	   build (0 CSS ever shipped) until found by actually running it. */
+	.gallery {
+		@apply grid grid-cols-2 md:grid-cols-3 gap-4;
+	}
+
+	.gallery-item {
+		@apply overflow-hidden rounded-lg;
+	}
+
+	.gallery-icon img {
+		@apply w-full h-48 object-cover transition-transform duration-300 hover:scale-105;
+	}
+
+	/* Comment list. */
+	.comment-list {
+		@apply space-y-6;
+	}
+
+	.comment {
+		@apply p-6 bg-gray-50 dark:bg-gray-900 rounded-lg;
+	}
+
+	.comment-meta {
+		@apply flex items-center gap-3 mb-3;
+	}
+
+	.comment-author .avatar {
+		@apply rounded-full;
+	}
+
+	/* Pagination. */
+	.nav-links {
+		@apply flex items-center justify-center gap-2;
+	}
+
+	.page-numbers {
+		@apply inline-flex items-center justify-center min-w-[40px] h-10 px-3 rounded-lg text-sm font-medium border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors;
+	}
+
+	.page-numbers.current {
+		@apply bg-blue-600 text-white border-blue-600 hover:bg-blue-700;
+	}
+
+	.page-numbers.dots {
+		@apply border-none hover:bg-transparent;
+	}
+
+	/* Mobile nav menu items — desktop nav gets its background via
+	   Navigation_Walker's $link_class; the mobile menu falls back to
+	   WordPress's default walker, which doesn't accept custom link
+	   classes, so it's styled here instead to match. */
+	#mobile-menu .menu-item > a {
+		@apply block bg-gray-100 hover:bg-blue-50 text-gray-700 hover:text-blue-600 dark:bg-gray-800 dark:hover:bg-blue-950 dark:text-gray-300 dark:hover:text-blue-400 px-4 py-2.5 rounded-md text-sm font-medium transition-colors;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * Utilities Layer
+ * ------------------------------------------------------------------------- */
+
+@layer utilities {
+	.text-balance {
+		text-wrap: balance;
+	}
+
+	.scrollbar-hide {
+		-ms-overflow-style: none;
+		scrollbar-width: none;
+	}
+
+	.scrollbar-hide::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+ * WordPress Admin Bar Overrides
+ * ------------------------------------------------------------------------- */
+
+.admin-bar .site-header {
+	top: 32px;
+}
+
+@media screen and ( max-width: 782px ) {
+	.admin-bar .site-header {
+		top: 46px;
+	}
+}

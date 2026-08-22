@@ -1,0 +1,78 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build Output
+dist/
+build/
+!dist/.gitkeep
+!build/.gitkeep
+
+# OS Files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE / Editor
+.vscode/
+.idea/
+*.sublime-*
+*.code-workspace
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# WordPress Generated
+languages/*.mo
+*.po~
+
+# Claude Code (local state only; project config like agents/ and memory/ is tracked)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+
+# Personal interview-prep material — local only, never pushed
+docs/interview/EXECUTIVE_SUMMARY.md
+docs/interview/GETTING_STARTED.md
+
+# Local demo credentials — never commit
+wp-demo-credentials.txt
+
+# PHP
+.phpunit.result.cache
+.phpunit.cache/
+.phpstan-cache/
+.php_cs.cache
+coverage-html/
+coverage.xml
+
+# Composer
+composer-setup.php
+
+# Local disposable WP sandbox (Phase 2 verification) — never real secrets,
+# but no reason to commit throwaway local credentials either.
+docker/wp-sandbox/.sandbox-credentials
+docker/wp-sandbox/.dashboard-admin-password
+docker/wp-sandbox/.tunnel.log
+
+# GCP production VM secrets (see docs/GCP-DEPLOYMENT-PLAN.md) — never commit
+docker/production/.env
+docker/production/*.sql
+docker/production/*.sql.gz
+docker/production/backups/
+
+# WordPress uploads / DB dumps (never commit real site content)
+wp-content/uploads/
+*.sql
+*.sql.gz
+
+# Windows shell artifacts
+%1

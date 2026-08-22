@@ -1,0 +1,29 @@
+/**
+ * Block Editor Stylesheet
+ *
+ * Styles applied to the Gutenberg editor canvas so the editing
+ * experience matches the front end.
+ *
+ * @package ModernTheme
+ */
+
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* Editor body. */
+body.block-editor-page .editor-styles-wrapper {
+	@apply font-sans text-gray-900 antialiased;
+}
+
+/* Block editor container width. */
+.editor-styles-wrapper .wp-block {
+	max-width: 1200px;
+}
+
+.editor-styles-wrapper .wp-block[data-align="wide"] {
+	max-width: 1400px;
+}
+
+.editor-styles-wrapper .wp-block[data-align="full"] {
+	max-width: none;
+}

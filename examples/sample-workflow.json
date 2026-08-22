@@ -1,0 +1,33 @@
+{
+  "name": "New post SEO checklist",
+  "description": "Sample workflow for ai-workflow-generator: on publishing a post, tag it with a review flag and log a WP-CLI note. Demonstrates the correct, safe way to reference trigger data inside a run_command step.",
+  "triggers": [
+    {
+      "type": "on_save_post",
+      "config": {
+        "post_types": ["post"],
+        "on_create": true,
+        "on_update": false
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "flag_for_review",
+      "type": "set_meta",
+      "params": {
+        "post_id": "{{trigger.post_id}}",
+        "meta_key": "_needs_seo_review",
+        "meta_value": "1"
+      }
+    },
+    {
+      "id": "log_publication",
+      "type": "run_command",
+      "params": {
+        "command_type": "wp_cli",
+        "command": "post list --include={{trigger.post_id}} --field=post_title"
+      }
+    }
+  ]
+}

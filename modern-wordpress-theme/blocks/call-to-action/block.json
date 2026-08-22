@@ -1,0 +1,33 @@
+{
+	"name": "modern-theme/call-to-action",
+	"title": "Call to Action",
+	"description": "A conversion-focused CTA section with heading, text, and buttons.",
+	"category": "modern-theme",
+	"icon": "megaphone",
+	"keywords": ["cta", "call to action", "button", "banner"],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php"
+	},
+	"supports": {
+		"align": ["full", "wide"],
+		"anchor": true,
+		"color": {
+			"background": true,
+			"text": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"mode": "preview",
+			"data": {
+				"heading": "Ready to Get Started?",
+				"description": "Let's build something great together.",
+				"button_text": "Contact Us",
+				"button_url": "#",
+				"background_color": "#2563eb",
+				"text_color": "#ffffff"
+			}
+		}
+	}
+}

@@ -1,0 +1,31 @@
+{
+	"name": "modern-theme/testimonial",
+	"title": "Testimonial",
+	"description": "Display a client testimonial with quote, name, company, and rating.",
+	"category": "modern-theme",
+	"icon": "testimonial",
+	"keywords": ["testimonial", "quote", "review", "client"],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php"
+	},
+	"supports": {
+		"anchor": true,
+		"align": false,
+		"color": {
+			"background": true,
+			"text": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"mode": "preview",
+			"data": {
+				"quote": "This team transformed our digital presence.",
+				"name": "Jane Doe",
+				"company": "Acme Corp",
+				"rating": 5
+			}
+		}
+	}
+}

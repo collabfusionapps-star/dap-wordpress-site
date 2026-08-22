@@ -1,0 +1,100 @@
+name: wp-sandbox
+
+# Disposable local WordPress instance for Phase 2 "real integration" verification.
+# Not a production or staging config. Torn down freely; nothing here persists
+# beyond this repo's verification runs unless you explicitly keep the volumes.
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: sandbox_root_pw
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: sandbox_wp_pw
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-psandbox_root_pw"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8085:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: sandbox_wp_pw
+      WORDPRESS_DEBUG: "1"
+      # Application Passwords require is_ssl() or a 'local'/'development'
+      # environment type — this sandbox is plain HTTP on localhost.
+      #
+      # WP_HOME/WP_SITEURL are derived from the incoming request host rather
+      # than hardcoded, so the same container serves correctly whether it's
+      # reached at localhost:8085 or through an ephemeral public tunnel
+      # hostname (these constants override whatever siteurl/home setup.sh's
+      # `wp core install --url=...` wrote to the DB). The X-Forwarded-Proto
+      # check recognizes HTTPS terminated upstream (e.g. Cloudflare Tunnel),
+      # since the container itself only ever speaks plain HTTP.
+      # NOTE: every literal $ below is doubled ($$) — docker compose
+      # interpolates single-$ as its own variable syntax in compose files
+      # and would silently blank out these PHP superglobals otherwise.
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        if ( isset( $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https' ) {
+            $$_SERVER['HTTPS'] = 'on';
+        }
+        define( 'WP_HOME', ( isset($$_SERVER['HTTPS']) && $$_SERVER['HTTPS'] === 'on' ? 'https://' : 'http://' ) . $$_SERVER['HTTP_HOST'] );
+        define( 'WP_SITEURL', WP_HOME );
+    volumes:
+      - wp_data:/var/www/html
+      - ../../modern-wordpress-theme:/var/www/html/wp-content/themes/modern-wordpress-theme
+      - ../../wp-content/plugins/ai-workflow-generator:/var/www/html/wp-content/plugins/ai-workflow-generator
+      - ../../wp-content/plugins/content-syndication:/var/www/html/wp-content/plugins/content-syndication
+      - ../../wp-content/plugins/template-factory:/var/www/html/wp-content/plugins/template-factory
+      - ../../security-hardening-suite:/var/www/html/wp-content/plugins/security-hardening-suite
+      # modern-wordpress-theme/functions.php loads src/{automation,performance,schema}
+      # via __DIR__.'/../src/...' (expects src/ as a sibling of the theme folder)
+      # and Composer's autoloader via __DIR__.'/vendor/autoload.php' (expects
+      # vendor/ inside the theme folder itself) — neither existed in this
+      # container before, so `wp ai ...`/`wp perf ...` silently never registered.
+      - ../../src:/var/www/html/wp-content/themes/src
+      - ../../vendor:/var/www/html/wp-content/themes/modern-wordpress-theme/vendor
+      - ../../src:/var/www/html/wp-content/themes/modern-wordpress-theme/src
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: sandbox_wp_pw
+    volumes:
+      - wp_data:/var/www/html
+      - ../../modern-wordpress-theme:/var/www/html/wp-content/themes/modern-wordpress-theme
+      - ../../wp-content/plugins/ai-workflow-generator:/var/www/html/wp-content/plugins/ai-workflow-generator
+      - ../../wp-content/plugins/content-syndication:/var/www/html/wp-content/plugins/content-syndication
+      - ../../wp-content/plugins/template-factory:/var/www/html/wp-content/plugins/template-factory
+      - ../../security-hardening-suite:/var/www/html/wp-content/plugins/security-hardening-suite
+      - ../../src:/var/www/html/wp-content/themes/src
+      - ../../vendor:/var/www/html/wp-content/themes/modern-wordpress-theme/vendor
+      - ../../src:/var/www/html/wp-content/themes/modern-wordpress-theme/src
+    entrypoint: ["tail", "-f", "/dev/null"]
+
+volumes:
+  db_data:
+  wp_data:

@@ -1,0 +1,45 @@
+{
+	"name": "modern-theme/modern-wordpress-theme",
+	"description": "Modern WordPress theme with Tailwind CSS, Alpine.js, and ACF blocks.",
+	"type": "wordpress-theme",
+	"license": "MIT",
+	"authors": [
+		{
+			"name": "WordPress Agency Automation",
+			"email": "dev@example.com"
+		}
+	],
+	"require": {
+		"php": ">=8.1",
+		"composer/installers": "^2.3"
+	},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"wp-coding-standards/wpcs": "^3.1",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpunit/phpunit": "^10.5",
+		"yoast/phpunit-polyfills": "^2.0",
+		"wp-phpunit/wp-phpunit": "^6.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"ModernTheme\\": "inc/",
+			"ModernTheme\\Performance\\": "../../src/performance/"
+		},
+		"classmap": [
+			"database/"
+		]
+	},
+	"scripts": {
+		"lint": "phpcs --standard=phpcs.xml .",
+		"fix": "phpcbf --standard=phpcs.xml .",
+		"test": "phpunit",
+		"wp": "wp --path=$(wp config path --quiet 2>/dev/null || echo '../..')"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true,
+			"composer/installers": true
+		}
+	}
+}

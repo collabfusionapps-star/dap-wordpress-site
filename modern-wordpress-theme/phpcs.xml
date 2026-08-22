@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<ruleset name="ModernTheme">
+	<description>PHP_CodeSniffer rules for Modern WordPress Theme.</description>
+
+	<!-- Use the WordPress-Extra standard as a base. -->
+	<rule ref="WordPress-Extra">
+		<!-- Allow short PHP tags in template files. -->
+		<exclude name="WordPress.PHP.DisallowShortTernary.Found"/>
+		<!-- Allow Yoda conditions for readability. -->
+		<exclude name="WordPress.PHP.YodaConditions"/>
+	</rule>
+
+	<!-- Use WordPress-Docs for inline documentation. -->
+	<rule ref="WordPress-Docs"/>
+
+	<!-- Use WordPress minimum PHP version. -->
+	<rule ref="PHPCompatibilityWP">
+		<config name="testVersion" value="8.1-"/>
+	</rule>
+
+	<!-- Project-specific rules. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+	</rule>
+
+	<!-- Exclude certain file patterns. -->
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/dist/*</exclude-pattern>
+	<exclude-pattern>*.js</exclude-pattern>
+	<exclude-pattern>*.css</exclude-pattern>
+
+	<!-- Show sniff codes in all reports. -->
+	<arg value="s"/>
+	<arg name="colors"/>
+
+	<!-- Check only PHP files. -->
+	<arg name="extensions" value="php"/>
+</ruleset>

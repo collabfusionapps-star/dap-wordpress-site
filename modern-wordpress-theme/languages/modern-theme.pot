@@ -1,0 +1,146 @@
+# Copyright (C) 2024 WordPress Agency Automation
+# This file is distributed under the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: Modern WordPress Theme 1.0.0\n"
+"Report-Msgid-Bugs-To: https://example.com\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2024-01-01T00:00:00+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: modern-theme\n"
+
+#: 404.php:31
+msgid "Page Not Found"
+msgstr ""
+
+#: 404.php:35
+msgid "Sorry, we couldn't find the page you're looking for. Perhaps searching can help."
+msgstr ""
+
+#: 404.php:47
+msgid "Back to Home"
+msgstr ""
+
+#: archive.php:17
+msgid "Archives"
+msgstr ""
+
+#: comments.php:29
+msgid "One thought on &ldquo;%2$s&rdquo;"
+msgstr ""
+
+#: comments.php:29
+msgid "%1$s thoughts on &ldquo;%2$s&rdquo;"
+msgstr ""
+
+#: comments.php:72
+msgid "Comments are closed."
+msgstr ""
+
+#: footer.php:23
+msgid "Proudly powered by %s"
+msgstr ""
+
+#: footer.php:32
+msgid "Theme: %s"
+msgstr ""
+
+#: functions.php:31
+msgid "Modern Theme requires Advanced Custom Fields (ACF) Pro to render dynamic blocks."
+msgstr ""
+
+#: header.php:37
+msgid "Skip to content"
+msgstr ""
+
+#: header.php:58
+msgid "Primary Navigation"
+msgstr ""
+
+#: search.php:17
+msgid "Search Results for: %s"
+msgstr ""
+
+#: search.php:50
+msgid "Sorry, no results matched your search. Try different keywords."
+msgstr ""
+
+#: single.php:93
+msgid "Continue reading"
+msgstr ""
+
+#: single.php:106
+msgid "Pages:"
+msgstr ""
+
+#: inc/class-theme.php:104
+msgid "Primary Navigation"
+msgstr ""
+
+#: inc/class-theme.php:105
+msgid "Footer Navigation"
+msgstr ""
+
+#: inc/class-theme.php:117
+msgid "Sidebar"
+msgstr ""
+
+#: inc/class-theme.php:119
+msgid "Main sidebar widget area."
+msgstr ""
+
+#: inc/class-theme.php:139
+msgid "Footer %d"
+msgstr ""
+
+#: inc/class-theme.php:141
+msgid "Footer widget area %d."
+msgstr ""
+
+#: inc/class-post-types.php:60
+msgid "Projects"
+msgstr ""
+
+#: inc/class-post-types.php:61
+msgid "Project"
+msgstr ""
+
+#: inc/class-post-types.php:105
+msgid "Portfolio projects and case studies"
+msgstr ""
+
+#: inc/class-taxonomies.php:60
+msgid "Project Types"
+msgstr ""
+
+#: inc/class-taxonomies.php:61
+msgid "Project Type"
+msgstr ""
+
+#: inc/class-post-types.php:149
+msgid "Testimonials"
+msgstr ""
+
+#: inc/class-post-types.php:150
+msgid "Testimonial"
+msgstr ""
+
+#: inc/class-post-types.php:196
+msgid "Team Members"
+msgstr ""
+
+#: inc/class-post-types.php:197
+msgid "Team Member"
+msgstr ""
+
+#: inc/helpers.php:60
+msgid "< 1 min read"
+msgstr ""
+
+#: inc/helpers.php:64
+msgid "%d min read"
+msgstr ""

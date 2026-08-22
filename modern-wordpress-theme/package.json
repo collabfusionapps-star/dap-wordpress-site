@@ -1,0 +1,46 @@
+{
+	"name": "modern-wordpress-theme",
+	"version": "1.0.0",
+	"description": "A modern WordPress theme with Tailwind CSS, Alpine.js, and Webpack.",
+	"author": "WordPress Agency Automation",
+	"license": "MIT",
+	"private": true,
+	"scripts": {
+		"dev": "webpack --mode development --watch",
+		"build": "webpack --mode production",
+		"build:dev": "webpack --mode development",
+		"lint": "eslint 'src/js/**/*.js'",
+		"format": "prettier --write 'src/**/*.{css,js,json}'",
+		"analyze": "webpack --mode production --profile --json > dist/stats.json"
+	},
+	"browserslist": [
+		"> 1%",
+		"last 2 versions",
+		"not dead"
+	],
+	"devDependencies": {
+		"@babel/core": "^7.24.0",
+		"@babel/preset-env": "^7.24.0",
+		"autoprefixer": "^10.4.18",
+		"babel-loader": "^9.1.3",
+		"css-loader": "^6.10.0",
+		"css-minimizer-webpack-plugin": "^6.0.0",
+		"eslint": "^8.57.0",
+		"mini-css-extract-plugin": "^2.8.1",
+		"postcss": "^8.4.35",
+		"postcss-loader": "^8.1.1",
+		"postcss-import": "^16.0.1",
+		"prettier": "^3.2.5",
+		"style-loader": "^3.3.4",
+		"tailwindcss": "^3.4.1",
+			"@tailwindcss/typography": "^0.5.12",
+			"@tailwindcss/forms": "^0.5.7",
+		"webpack": "^5.90.3",
+		"webpack-cli": "^5.1.4",
+		"webpack-merge": "^5.10.0",
+		"webpack-manifest-plugin": "^5.0.0"
+	},
+	"dependencies": {
+		"alpinejs": "^3.13.10"
+	}
+}

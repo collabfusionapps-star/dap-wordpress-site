@@ -1,0 +1,38 @@
+{
+	"name": "modern-theme/hero",
+	"title": "Hero Section",
+	"description": "A full-width hero section with heading, text, buttons, and optional background image.",
+	"category": "modern-theme",
+	"icon": "welcome-widgets-menus",
+	"keywords": ["hero", "banner", "header", "cta"],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php"
+	},
+	"supports": {
+		"align": ["full", "wide"],
+		"anchor": true,
+		"color": {
+			"background": true,
+			"text": true
+		}
+	},
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full"
+		}
+	},
+	"example": {
+		"attributes": {
+			"mode": "preview",
+			"data": {
+				"heading": "Build Something Amazing",
+				"text": "We create modern digital experiences that drive results.",
+				"button_text": "Get Started",
+				"button_url": "#",
+				"background_image": ""
+			}
+		}
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"name": "modern-theme/stats",
+	"title": "Statistics Counter",
+	"description": "Display statistics or achievement counters in a grid layout.",
+	"category": "modern-theme",
+	"icon": "chart-bar",
+	"keywords": ["stats", "statistics", "counter", "numbers", "achievements"],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php"
+	},
+	"supports": {
+		"align": ["full", "wide"],
+		"anchor": true
+	},
+	"example": {
+		"attributes": {
+			"mode": "preview",
+			"data": {
+				"stats": [
+					{ "number": "250+", "label": "Projects Completed" },
+					{ "number": "98%", "label": "Client Satisfaction" },
+					{ "number": "12+", "label": "Years of Experience" },
+					{ "number": "50+", "label": "Team Members" }
+				]
+			}
+		}
+	}
+}
